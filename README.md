@@ -26,6 +26,28 @@
 | `metai-web.html` | 完整應用程式（單一檔） |
 | `_redirects` | Netlify 設定：根網址改寫為 `metai-web.html` |
 
+## 引用 (How to cite)
+
+若您在研究中使用本軟體，請以下列格式引用（APA 7th）：
+
+> Fan, C.-H., & Tung, H.-H. (2026). *METAi Web — Meta-Analysis* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.22851886
+
+BibTeX：
+
+```bibtex
+@software{fan_metai_web_2026,
+  author    = {Fan, Chia-Hao and Tung, Heng-Hsin},
+  title     = {METAi Web — Meta-Analysis},
+  version   = {1.0.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.22851886},
+  url       = {https://doi.org/10.5281/zenodo.22851886}
+}
+```
+
+結構化引用資訊見 [`CITATION.cff`](CITATION.cff)；計算驗證見 [`benchmark.md`](benchmark.md) / [`benchmark_EN.md`](benchmark_EN.md)。
+
 ## 免責聲明
 
 僅供教學與原型展示用途。統計方法採常態近似（95% CI 使用 z = 1.96），τ² 採 DerSimonian-Laird 動差估計，二分類固定效應採 Mantel-Haenszel。資料儲存在瀏覽器記憶體，重新整理會回復預設示範資料。
