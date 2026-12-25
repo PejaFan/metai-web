@@ -133,7 +133,7 @@ w_i^{*}=\frac{1}{v_i+\tau^2},\qquad
 $$
 
 > DerSimonian & Laird (1986)；Cochrane Handbook §10.10.4。
-> 二分類指標之隨機效應採**逆變異數 DL**（以各研究連續性校正後之對數效應量為輸入），與 RevMan 行為一致。
+> 二分類指標之隨機效應採**逆變異數 DL**（以各研究連續性校正後之對數效應量為輸入），相當於 RevMan 的「IV, Random」選項，與其「M-H, Random」選項不同：後者以 Mantel-Haenszel 合併值為中心計算 $Q$（Cochrane Handbook §10.10.4.4）。現行版本的森林圖仍標示「M-H, Random」，該標籤不準確。
 
 ---
 
@@ -210,7 +210,7 @@ $$
 
 ## 9. 與 RevMan 之一致性及交叉驗證
 
-本工具之預設選擇刻意對齊 Cochrane RevMan：二分類固定效應採 M-H、隨機效應採 IV-DL、連續性校正 $0.5$、排除雙零研究、CI 採常態近似。輸出已對 4 篇已發表 Cochrane 統合分析之公開數據進行交叉驗證。建議再以 R 之 `meta` / `metafor` 套件進行第二重驗證；比對時須將估計器設定對齊（$\tau^2$ 用 DL、CI 用常態 z、固定效應用 M-H、$0.5$ 校正、排除雙零），否則預設差異（如 REML、Hartung–Knapp）會造成假性不一致。
+本工具之預設選擇參照 Cochrane RevMan：二分類固定效應採 M-H、隨機效應採 IV-DL（對應 RevMan 的「IV, Random」，非「M-H, Random」）、連續性校正 $0.5$、排除雙零研究、CI 採常態近似。輸出已對 4 篇已發表 Cochrane 統合分析之公開數據進行交叉驗證。建議再以 R 之 `meta` / `metafor` 套件進行第二重驗證；比對時須將估計器設定對齊（$\tau^2$ 用 DL、CI 用常態 z、固定效應用 M-H、$0.5$ 校正、排除雙零），否則預設差異（如 REML、Hartung–Knapp）會造成假性不一致。
 
 ---
 

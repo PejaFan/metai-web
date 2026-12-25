@@ -7,7 +7,7 @@
 ## 基準測試一：連續型變數（Continuous Outcome Benchmark）
 
 ### 1. 基準測試文獻（Reference Benchmark）
-- **系統評價文獻**：*Physical activity for improving bone health in preterm infants*
+- **系統評價文獻**：*Physical activity programmes for promoting bone mineralisation and growth in preterm infants*
 - **DOI**：[10.1002/14651858.CD005387.pub4](https://doi.org/10.1002/14651858.CD005387.pub4)
 - **分析項目**：Analysis 1.1 — Body weight (Outcome: Weight gain / body weight)
 - **樣本規模**：共 14 篇隨機對照試驗（RCTs），納入 418 名早產兒（Physical activity 組 $N=223$；Control 組 $N=195$）
@@ -47,14 +47,14 @@
 | **整體效應檢定 (Overall Effect Z)** | $Z = 8.73$ ($P < 0.00001$) | $Z = 8.73$ ($P < 0.00001$) | $0.00$ | **Pass** |
 | **Cochran's Q ($\chi^2$)** | $76.35$ ($df = 13$, $P < 0.00001$) | $76.35$ ($df = 13$, $P < 0.00001$) | $0.00$ | **Pass** |
 | **研究間變異程度 ($I^2$)** | $83\%$ | $83\%$ | $0.00$ | **Pass** |
-| **研究間變異數估計值 ($\tau^2$)** | $8.46$ | $8.46$ | $0.00$ | **Pass** |
+| **研究間變異數估計值 ($\tau^2$)** | 固定效應圖不顯示 | $8.46$ | — | **無法比較** |
 
 ---
 
 ## 基準測試二：二元變數與稀疏事件／單臂零事件（Dichotomous & Sparse-Event Benchmark）
 
 ### 1. 基準測試文獻（Reference Benchmark）
-- **系統評價文獻**：*Antibiotic prophylaxis for preventing surgical site infections in patients undergoing bowel surgery*
+- **系統評價文獻**：*Preoperative combined mechanical and oral antibiotic bowel preparation for preventing complications in elective colorectal surgery*
 - **DOI**：[10.1002/14651858.CD010793.pub2](https://doi.org/10.1002/14651858.CD010793.pub2)
 - **分析項目**：Comparison 1: MBP+oAB vs. MBP, Outcome 1: SSI (Analysis 1.1)
 - **樣本規模**：共 16 篇試驗，納入 3,917 名病患（MBP+oAB 組 $N=1,998$；MBP 組 $N=1,919$）
@@ -62,7 +62,7 @@
 
 ### 2. 統計模型參數（Analysis Specifications）
 - **效應指標（Effect Measure）**：風險比（Risk Ratio, RR）
-- **統計分析方法（Method）**：Mantel-Haenszel 法（M-H）
+- **統計分析方法（Method）**：RevMan 為 Mantel-Haenszel 法（M-H）；METAi 為逆變異數 DerSimonian-Laird（森林圖標示「M-H, Random」，見第 5 節）
 - **統計模型（Analysis Model）**：隨機效應模型（Random Effects Model）
 - **連續性校正（Continuity Correction）**：針對零事件單元格加入常數 $0.5$（Zero-cell correction）
 
@@ -96,9 +96,9 @@
 | **總事件數 (Total Events)** | 147 vs. 263 | 147 vs. 263 | $0$ | 完全一致 |
 | **總樣本數 (Total N)** | 1,998 vs. 1,919 | 1,998 vs. 1,919 | $0$ | 完全一致 |
 | **整體效應檢定 (Z 值)** | $Z = 4.09$ | $Z = 4.10$ | $+0.01$ | 微幅偏移（$P < 0.0001$ vs. $P = 0.00004$） |
-| **卡方檢定值 ($\text{Chi}^2$)** | $27.01$ ($df=15$) | $26.90$ ($df=15$) | $-0.11$ | 邊界條件求和矩陣差異（$P = 0.030$ 一致） |
+| **卡方檢定值 ($\text{Chi}^2$)** | $27.01$ ($df=15$) | $26.90$ ($df=15$) | $-0.11$ | Q 的計算中心不同（RevMan 為 M-H 合併值，METAi 為逆變異數合併值） |
 | **異質性比例 ($I^2$)** | $44\%$ | $44\%$ | $0\%$ | 完全一致 |
-| **研究間變異數 ($\tau^2$)** | **0.14** | **0.13** | $-0.01$ | 隨機效應權重矩陣與連續校正迭代之微幅浮點漂移 |
+| **研究間變異數 ($\tau^2$)** | **0.14** | **0.13** | $-0.01$ | 由 Q 的差異而來（四捨五入前為 0.1362 vs. 0.1349） |
 
 ---
 
@@ -107,11 +107,11 @@
 本基準測試矩陣完整記錄了 AI 生成應用程式在「理想數據」與「邊界挑戰數據」下的雙軌運算表現：
 
 1. **常態連續型變數（CD005387）**：
-   - 各研究效應值、權重分配、合併統計量與異質性檢定（$Q$, $I^2$, $\tau^2$）均達到小數點後位元級的精確吻合（$|\Delta| < 10^{-5}$），證實系統在標準反方差架構下的計算正確性。
+   - 各研究效應值、權重分配、合併統計量與異質性檢定（$Q$, $I^2$）在 RevMan 顯示的精度下均一致；這不代表未四捨五入的數值完全相同。RevMan 固定效應圖不顯示 $\tau^2$，故無法比較。
 
 2. **稀疏事件二元變數（CD010793）**：
    - **穩健性表現**：面對單臂零事件（*Arezzo 2021*），系統成功自動套用 $+0.5$ 連續性校正，未產生除以零崩潰或 NaN 錯誤；主要合併臨床效應值（$\text{RR} = 0.56$ [0.42, 0.74]）與 RevMan 官方結論完全相符。
-   - **無聲演算法漂移（Silent Algorithmic Drift）**：底層研究間變異數（$\tau^2 = 0.14$ vs. $0.13$）與卡方檢定值（$\text{Chi}^2 = 27.01$ vs. $26.90$）出現小幅偏移，個別研究權重出現 0.1% 漂移。此現象體現了純客戶端 JavaScript（IEEE 754 浮點數精度）在迭代累積加權時與編譯型 C/Fortran 函式庫之底層求和運算差異。
+   - **差異來源**：$\tau^2$（0.14 vs. 0.13）、$\text{Chi}^2$（27.01 vs. 26.90）、$Z$（4.09 vs. 4.10）與一篇研究的權重不同，是因為 RevMan 的 M-H 隨機效應以 Mantel-Haenszel 合併值為中心計算 $Q$，METAi 則以逆變異數合併值為中心。以兩種方式重算可分別重現兩組數值。**本文件先前版本將差異歸因於浮點誤差累積，該解釋有誤。** METAi 的算法相當於 Cochrane Handbook 10.10.4.4 節所述的逆變異數版本，因此森林圖上的「M-H, Random」標籤並不準確。
 
 3. **研究誠信與開源原則**：
-   - 本平台秉持科學公開原則，完整保留並公布邊界條件下的微幅統計量漂移記錄，作為學界審視「AI 生成統計工具邊界行為」的實證依據，杜絕虛假嚴謹性（Illusion of Rigor），推動實證醫學計算的可重複性與透明度。
+   - 本平台秉持科學公開原則，完整保留並公布邊界條件下的統計差異記錄，作為學界審視「AI 生成統計工具邊界行為」的實證依據，杜絕虛假嚴謹性（Illusion of Rigor），推動實證醫學計算的可重複性與透明度。

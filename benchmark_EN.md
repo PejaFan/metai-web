@@ -7,7 +7,7 @@ This document reports a numerical-accuracy and algorithmic benchmark of the **ME
 ## Benchmark 1: Continuous Outcome
 
 ### 1. Reference Benchmark
-- **Systematic review:** *Physical activity for improving bone health in preterm infants*
+- **Systematic review:** *Physical activity programmes for promoting bone mineralisation and growth in preterm infants*
 - **DOI:** [10.1002/14651858.CD005387.pub4](https://doi.org/10.1002/14651858.CD005387.pub4)
 - **Analysis:** Analysis 1.1 — Body weight (Outcome: weight gain / body weight)
 - **Sample:** 14 randomised controlled trials (RCTs), 418 preterm infants (Physical activity group $N=223$; Control group $N=195$)
@@ -47,14 +47,14 @@ This document reports a numerical-accuracy and algorithmic benchmark of the **ME
 | **Test for overall effect (Z)** | $Z = 8.73$ ($P < 0.00001$) | $Z = 8.73$ ($P < 0.00001$) | $0.00$ | **Pass** |
 | **Cochran's Q ($\chi^2$)** | $76.35$ ($df = 13$, $P < 0.00001$) | $76.35$ ($df = 13$, $P < 0.00001$) | $0.00$ | **Pass** |
 | **Between-study heterogeneity ($I^2$)** | $83\%$ | $83\%$ | $0.00$ | **Pass** |
-| **Between-study variance ($\tau^2$)** | $8.46$ | $8.46$ | $0.00$ | **Pass** |
+| **Between-study variance ($\tau^2$)** | not displayed (fixed-effect) | $8.46$ | — | **Not comparable** |
 
 ---
 
 ## Benchmark 2: Dichotomous Data with Sparse / Single-Arm Zero Events
 
 ### 1. Reference Benchmark
-- **Systematic review:** *Antibiotic prophylaxis for preventing surgical site infections in patients undergoing bowel surgery*
+- **Systematic review:** *Preoperative combined mechanical and oral antibiotic bowel preparation for preventing complications in elective colorectal surgery*
 - **DOI:** [10.1002/14651858.CD010793.pub2](https://doi.org/10.1002/14651858.CD010793.pub2)
 - **Analysis:** Comparison 1 (MBP+oAB vs. MBP), Outcome 1: surgical site infection (SSI), Analysis 1.1
 - **Sample:** 16 trials, 3,917 patients (MBP+oAB group $N=1{,}998$; MBP group $N=1{,}919$)
@@ -62,7 +62,7 @@ This document reports a numerical-accuracy and algorithmic benchmark of the **ME
 
 ### 2. Analysis Specifications
 - **Effect measure:** Risk Ratio (RR)
-- **Method:** Mantel-Haenszel (M-H)
+- **Method:** RevMan: Mantel-Haenszel (M-H). METAi: inverse-variance DerSimonian-Laird (its forest plot is labelled "M-H, Random"; see Section 5)
 - **Model:** random-effects model
 - **Continuity correction:** add a constant of $0.5$ to zero cells (zero-cell correction)
 
@@ -96,9 +96,9 @@ This document reports a numerical-accuracy and algorithmic benchmark of the **ME
 | **Total events** | 147 vs. 263 | 147 vs. 263 | $0$ | Identical |
 | **Total N** | 1,998 vs. 1,919 | 1,998 vs. 1,919 | $0$ | Identical |
 | **Test for overall effect (Z)** | $Z = 4.09$ | $Z = 4.10$ | $+0.01$ | Minor shift ($P < 0.0001$ vs. $P = 0.00004$) |
-| **Chi-square ($\text{Chi}^2$)** | $27.01$ ($df=15$) | $26.90$ ($df=15$) | $-0.11$ | Boundary summation-matrix difference ($P = 0.030$ consistent) |
+| **Chi-square ($\text{Chi}^2$)** | $27.01$ ($df=15$) | $26.90$ ($df=15$) | $-0.11$ | Q centred on a different pooled estimate (M-H in RevMan, inverse-variance in METAi) |
 | **Heterogeneity ($I^2$)** | $44\%$ | $44\%$ | $0\%$ | Identical |
-| **Between-study variance ($\tau^2$)** | **0.14** | **0.13** | $-0.01$ | Minor floating-point drift in random-effects weighting and continuity-correction iteration |
+| **Between-study variance ($\tau^2$)** | **0.14** | **0.13** | $-0.01$ | Follows from the difference in Q (0.1362 vs. 0.1349 before rounding) |
 
 ---
 
@@ -106,10 +106,10 @@ This document reports a numerical-accuracy and algorithmic benchmark of the **ME
 
 This benchmark matrix documents the engine's dual-track performance under both "ideal" and "boundary-challenge" data:
 
-1. **Normal continuous outcome (CD005387):** Study-level effect sizes, weight allocation, pooled statistics and heterogeneity metrics ($Q$, $I^2$, $\tau^2$) agreed to bit-level precision ($|\Delta| < 10^{-5}$), confirming the correctness of the engine under the standard inverse-variance framework.
+1. **Normal continuous outcome (CD005387):** Study-level effect sizes, weight allocation, pooled statistics and heterogeneity metrics ($Q$, $I^2$) agreed at the precision RevMan displays. This does not establish that the unrounded values are identical. $\tau^2$ could not be compared because RevMan does not display it for fixed-effect analyses.
 
 2. **Sparse-event dichotomous outcome (CD010793):**
    - **Robustness.** Confronted with a single-arm zero-event trial (*Arezzo 2021*), the system automatically applied the $+0.5$ continuity correction without any divide-by-zero crash or NaN error; the primary pooled clinical effect ($\text{RR} = 0.56$ [0.42, 0.74]) matched the official RevMan result exactly.
-   - **Silent algorithmic drift.** The underlying between-study variance ($\tau^2 = 0.14$ vs. $0.13$) and the chi-square statistic ($\text{Chi}^2 = 27.01$ vs. $26.90$) exhibited minor deviations, with individual study weights drifting by up to 0.1%. This reflects the difference between accumulation in client-side JavaScript (IEEE 754 floating-point) during iterative weighting and the underlying summation operations of compiled C/Fortran libraries.
+   - **Source of the differences.** $\tau^2$ (0.14 vs. 0.13), $\text{Chi}^2$ (27.01 vs. 26.90), $Z$ (4.09 vs. 4.10) and one study weight differ because RevMan's M-H random-effects option calculates $Q$ around the Mantel-Haenszel pooled estimate, whereas METAi calculates it around the inverse-variance pooled estimate. Recomputing the analysis both ways reproduces both sets of values. **An earlier version of this document attributed the differences to floating-point accumulation; that explanation was incorrect.** METAi's calculation corresponds to the inverse-variance version of the method described in the Cochrane Handbook (Section 10.10.4.4), so its "M-H, Random" label is inaccurate.
 
-3. **Research integrity and open-science principle.** In keeping with open science, the platform fully retains and discloses the minor statistical drift observed under boundary conditions, providing empirical evidence for the community to scrutinise the boundary behaviour of AI-generated statistical tools, countering any illusion of rigour and promoting reproducibility and transparency in evidence-based computation.
+3. **Research integrity and open-science principle.** In keeping with open science, the platform fully retains and discloses the numerical differences observed under boundary conditions, providing empirical evidence for the community to scrutinise the boundary behaviour of AI-generated statistical tools, countering any illusion of rigour and promoting reproducibility and transparency in evidence-based computation.
