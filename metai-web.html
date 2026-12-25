@@ -302,7 +302,7 @@ const IconBack = () => (<svg width="16" height="16" viewBox="0 0 24 24" fill="no
 /* ================================================================
    7. 森林圖 (SVG)
    ================================================================ */
-function ForestPlot({ title, included, groups, overall, between, model, measure, expLabel, ctrlLabel, svgRef }) {
+function ForestPlot({ title, included, groups, overall, between, model, measure, expLabel, ctrlLabel, favExpSide, svgRef }) {
   const info = MEASURE_INFO[measure];
   const isLog = info.log;
   const isCont = measure === 'MD';
@@ -314,6 +314,9 @@ function ForestPlot({ title, included, groups, overall, between, model, measure,
   }
   const hasGroups = !!groups;
   const eL = expLabel || 'Experimental', cL = ctrlLabel || 'Control';
+  // 方向：favExpSide='right' 時，實驗組有利方向在右（適用「越高越好」之結果）
+  const leftFav = favExpSide === 'right' ? cL : eL;
+  const rightFav = favExpSide === 'right' ? eL : cL;
   const fx = v => (Number.isFinite(v) ? (Number.isInteger(v) ? String(v) : v.toFixed(2)) : '');
 
   // 版面 X 座標
@@ -482,8 +485,8 @@ function ForestPlot({ title, included, groups, overall, between, model, measure,
           <text x={xOf(t)} y={axisY + 18} fontSize="11" fill="#334155" textAnchor="middle">{tickLabels[i]}</text>
         </g>
       ))}
-      <text x={xOf(-M / 2)} y={axisY + 33} fontSize="11" fill="#64748b" textAnchor="middle">Favours {eL}</text>
-      <text x={xOf(M / 2)} y={axisY + 33} fontSize="11" fill="#64748b" textAnchor="middle">Favours {cL}</text>
+      <text x={xOf(-M / 2)} y={axisY + 33} fontSize="11" fill="#64748b" textAnchor="middle">Favours {leftFav}</text>
+      <text x={xOf(M / 2)} y={axisY + 33} fontSize="11" fill="#64748b" textAnchor="middle">Favours {rightFav}</text>
       <text x={nameX} y={overallHetY} fontSize="11" fill="#334155" fontWeight="600">{hetText(overall.het)}</text>
       <text x={nameX} y={overallHetY + lineH} fontSize="11" fill="#334155" fontWeight="600">Test for overall effect: Z = {Math.abs(overall.z).toFixed(2)} ({fmtP(overall.p)})</text>
       {hasGroups && (
@@ -501,7 +504,7 @@ function ForestPlot({ title, included, groups, overall, between, model, measure,
    X 軸：效應量（RR/OR 為 log 尺度）；Y 軸：SE（倒置，0 在頂）
    中央虛線＝合併效應；兩側斜線＝偽 95% 信賴漏斗
    ================================================================ */
-function FunnelPlot({ title, included, overall, measure, expLabel, ctrlLabel, svgRef }) {
+function FunnelPlot({ title, included, overall, measure, expLabel, ctrlLabel, favExpSide, svgRef }) {
   const info = MEASURE_INFO[measure];
   const isLog = info.log;
   const disp = v => (isLog ? Math.exp(v) : v);
@@ -591,8 +594,8 @@ function FunnelPlot({ title, included, overall, measure, expLabel, ctrlLabel, sv
       ))}
 
       {/* 方向提示 */}
-      <text x={xLeft + 4} y={yTop - 6} fontSize="10" fill="#94a3b8">← Favours {expLabel || 'Experimental'}</text>
-      <text x={xRight - 4} y={yTop - 6} fontSize="10" fill="#94a3b8" textAnchor="end">Favours {ctrlLabel || 'Control'} →</text>
+      <text x={xLeft + 4} y={yTop - 6} fontSize="10" fill="#94a3b8">← Favours {favExpSide === 'right' ? (ctrlLabel || 'Control') : (expLabel || 'Experimental')}</text>
+      <text x={xRight - 4} y={yTop - 6} fontSize="10" fill="#94a3b8" textAnchor="end">Favours {favExpSide === 'right' ? (expLabel || 'Experimental') : (ctrlLabel || 'Control')} →</text>
     </svg>
   );
 }
@@ -748,7 +751,7 @@ function CategoryManager({ categories, onAdd, onRemove }) {
   );
 }
 
-function SubgroupCard({ analysis, studies, base, model, measure, poolFn, expLabel, ctrlLabel, onUpdate, onDelete }) {
+function SubgroupCard({ analysis, studies, base, model, measure, poolFn, expLabel, ctrlLabel, favExpSide, onUpdate, onDelete }) {
   const svgRef = useRef(null);
   const info = MEASURE_INFO[measure];
   const disp = v => (info.log ? Math.exp(v) : v);
@@ -784,7 +787,7 @@ function SubgroupCard({ analysis, studies, base, model, measure, poolFn, expLabe
           ))}
         </div>
       </div>
-      <ForestPlot title={analysis.title} included={base.included} groups={groups} overall={base.overall} between={between} model={model} measure={measure} expLabel={expLabel} ctrlLabel={ctrlLabel} svgRef={svgRef} />
+      <ForestPlot title={analysis.title} included={base.included} groups={groups} overall={base.overall} between={between} model={model} measure={measure} expLabel={expLabel} ctrlLabel={ctrlLabel} favExpSide={favExpSide} svgRef={svgRef} />
       {base.overall && groups.length > 0 && (
         <div className="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-3">
           <div className="lg:col-span-2 overflow-x-auto">
@@ -870,6 +873,7 @@ function OutcomeWorkspace({ outcome, update }) {
   const { dataType, model, measure, contStudies, dichStudies, analyses } = outcome;
   const expLabel = outcome.expLabel || 'Experimental';
   const ctrlLabel = outcome.ctrlLabel || 'Control';
+  const favExpSide = outcome.favExpSide === 'right' ? 'right' : 'left';   // 實驗組有利側，預設左
   const overallSvgRef = useRef(null);
   const funnelSvgRef = useRef(null);
   const activeMeasure = dataType === 'cont' ? 'MD' : measure;
@@ -900,6 +904,7 @@ function OutcomeWorkspace({ outcome, update }) {
   const setMeasure = v => update(o => ({ ...o, measure: v }));
   const setExpLabel = v => update(o => ({ ...o, expLabel: v }));
   const setCtrlLabel = v => update(o => ({ ...o, ctrlLabel: v }));
+  const setFavExpSide = v => update(o => ({ ...o, favExpSide: v }));
 
   const addAnalysis = () => update(o => ({ ...o, analyses: [...o.analyses, { id: nextId++, title: `Subgroup 分析 ${o.analyses.length + 1}`, categories: [], assign: {} }] }));
   const updateAnalysis = (aid, fn) => update(o => ({ ...o, analyses: o.analyses.map(a => a.id === aid ? fn(a) : a) }));
@@ -924,6 +929,11 @@ function OutcomeWorkspace({ outcome, update }) {
         <div className="bg-slate-700/60 rounded-xl p-1 flex gap-1">
           <Pill active={model === 'fixed'} onClick={() => setModel('fixed')}>固定效應<br/><span className="text-[10px] font-normal opacity-80">Fixed</span></Pill>
           <Pill active={model === 'random'} onClick={() => setModel('random')}>隨機效應<br/><span className="text-[10px] font-normal opacity-80">Random (DL)</span></Pill>
+        </div>
+        <div className="bg-slate-700/60 rounded-xl p-1 flex items-center gap-1" title="選擇哪一側代表「有利於實驗組」，對應森林圖底部的 Favours 標籤方向">
+          <span className="text-[10px] text-slate-400 px-1.5 leading-tight">實驗組有利側<br/>Favours exp.</span>
+          <Pill small active={favExpSide !== 'right'} onClick={() => setFavExpSide('left')}>左</Pill>
+          <Pill small active={favExpSide === 'right'} onClick={() => setFavExpSide('right')}>右</Pill>
         </div>
         {dataType === 'dich' && (
           <div className="bg-slate-900 rounded-lg p-1 flex gap-1 ml-auto">
@@ -959,7 +969,7 @@ function OutcomeWorkspace({ outcome, update }) {
           <h2 className="text-base font-bold text-slate-700 flex items-center gap-2"><span className="w-1.5 h-5 bg-blue-600 rounded-full inline-block"></span>② 主森林圖 — 所有研究 (Overall Forest Plot)</h2>
           <DownloadButtons svgRef={overallSvgRef} title={overallTitle} />
         </div>
-        <ForestPlot title={overallTitle} included={base.included} groups={null} overall={base.overall} between={null} model={model} measure={activeMeasure} expLabel={expLabel} ctrlLabel={ctrlLabel} svgRef={overallSvgRef} />
+        <ForestPlot title={overallTitle} included={base.included} groups={null} overall={base.overall} between={null} model={model} measure={activeMeasure} expLabel={expLabel} ctrlLabel={ctrlLabel} favExpSide={favExpSide} svgRef={overallSvgRef} />
       </section>
 
       {/* ③ 總體統計 */}
@@ -971,7 +981,7 @@ function OutcomeWorkspace({ outcome, update }) {
           <h2 className="text-base font-bold text-slate-700 flex items-center gap-2"><span className="w-1.5 h-5 bg-blue-600 rounded-full inline-block"></span>④ 漏斗圖 (Funnel Plot) — 發表偏誤診斷</h2>
           <DownloadButtons svgRef={funnelSvgRef} title={funnelTitle} />
         </div>
-        <FunnelPlot title={funnelTitle} included={base.included} overall={base.overall} measure={activeMeasure} expLabel={expLabel} ctrlLabel={ctrlLabel} svgRef={funnelSvgRef} />
+        <FunnelPlot title={funnelTitle} included={base.included} overall={base.overall} measure={activeMeasure} expLabel={expLabel} ctrlLabel={ctrlLabel} favExpSide={favExpSide} svgRef={funnelSvgRef} />
         <p className="text-xs text-slate-400 mt-2">圓點＝各研究、中央虛線＝合併效應、灰色漏斗＝偽 95% 信賴區間（在無偏誤與無異質性下，約 95% 研究應落於漏斗內）。點分布明顯不對稱時，需留意發表偏誤或小型研究效應。</p>
       </section>
 
@@ -984,7 +994,7 @@ function OutcomeWorkspace({ outcome, update }) {
         <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-400 text-sm mb-6">尚無 Subgroup 分析 — 點右上「新增 Subgroup 分析」，為每篇研究指派類別後即自動產生分段森林圖。</div>
       )}
       {analyses.map(a => (
-        <SubgroupCard key={a.id} analysis={a} studies={studies} base={base} model={model} measure={activeMeasure} poolFn={poolFn} expLabel={expLabel} ctrlLabel={ctrlLabel} onUpdate={updateAnalysis} onDelete={deleteAnalysis} />
+        <SubgroupCard key={a.id} analysis={a} studies={studies} base={base} model={model} measure={activeMeasure} poolFn={poolFn} expLabel={expLabel} ctrlLabel={ctrlLabel} favExpSide={favExpSide} onUpdate={updateAnalysis} onDelete={deleteAnalysis} />
       ))}
     </>
   );
