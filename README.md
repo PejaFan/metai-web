@@ -30,7 +30,7 @@
 
 若您在研究中使用本軟體，請以下列格式引用（APA 7th）：
 
-> Fan, C.-H., & Tung, H.-H. (2026). *METAi Web — Meta-Analysis* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.22851886
+> Fan, C.-H., & Tung, H.-H. (2026). *METAi Web — Meta-Analysis* (Version 1.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.22851886
 
 BibTeX：
 
@@ -38,7 +38,7 @@ BibTeX：
 @software{fan_metai_web_2026,
   author    = {Fan, Chia-Hao and Tung, Heng-Hsin},
   title     = {METAi Web — Meta-Analysis},
-  version   = {1.0.0},
+  version   = {1.0.1},
   year      = {2026},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.22851886},
