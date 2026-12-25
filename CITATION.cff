@@ -9,6 +9,7 @@ authors:
     given-names: "Heng-Hsin"
     affiliation: "College of Nursing, National Yang Ming Chiao Tung University"
 title: "metai-web: A Cochrane-aligned web application for meta-analysis"
+doi: "10.5281/zenodo.22851886"
 version: 1.0.1
 date-released: 2026-12-25
 url: "https://github.com/PejaFan/metai-web"
