@@ -306,6 +306,8 @@ function ForestPlot({ title, included, groups, overall, between, model, measure,
   const info = MEASURE_INFO[measure];
   const isLog = info.log;
   const isCont = measure === 'MD';
+  // 森林圖標籤用之合併方法：隨機效應一律為逆變異數 DL (IV)；固定效應下連續型為 IV、二分類為 M-H
+  const methodAbbr = model === 'random' ? 'IV' : (isCont ? 'IV' : 'M-H');
   const disp = v => (isLog ? Math.exp(v) : v);
   if (!overall || included.length === 0) {
     return <div className="text-slate-400 text-sm py-10 text-center">請於數據輸入表格填入至少一筆有效研究，即可繪製森林圖</div>;
@@ -411,7 +413,7 @@ function ForestPlot({ title, included, groups, overall, between, model, measure,
       <text x={nameX} y={colY} fontSize="12" fontWeight="700" fill="#334155">{hasGroups ? 'Study or Subgroup' : 'Study'}</text>
       {colDefs.map((c, i) => <text key={'h' + i} x={c.rx} y={colY} fontSize="11.5" fontWeight="700" fill="#334155" textAnchor="end">{c.h}</text>)}
       <text x={weightR} y={colY} fontSize="12" fontWeight="700" fill="#334155" textAnchor="end">Weight</text>
-      <text x={ciX} y={colY} fontSize="12" fontWeight="700" fill="#334155">{measure} ({info.method}, {model === 'random' ? 'Random' : 'Fixed'}, 95% CI)</text>
+      <text x={ciX} y={colY} fontSize="12" fontWeight="700" fill="#334155">{measure} ({methodAbbr}, {model === 'random' ? 'Random' : 'Fixed'}, 95% CI)</text>
       <line x1="0" y1={headLineY} x2={W} y2={headLineY} stroke="#cbd5e1" strokeWidth="1" />
 
       {/* 次組別標題底色帶 */}
